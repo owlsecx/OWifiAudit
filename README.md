@@ -3,7 +3,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
   <img src="https://img.shields.io/badge/Category-ONetwork-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Proprietary-orange?style=flat-square"/>
+  <img src="https://img.shields.io/badge/License-Source_by_2027-red?style=flat-square"/>
   <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
   <img src="https://img.shields.io/badge/Version-1.0.0-cyan?style=flat-square"/>
 </p>
@@ -63,15 +63,15 @@ This tool is part of the **OwlSec** suite — a collection of 275+ security and 
 
 ## ©️ License
 
-Proprietary — © 2026 Owlsec LLC. All rights reserved.
+© 2026 Owlsec LLC. All rights reserved — source will be published by 1 January 2027.
 
-*Tools are distributed as pre-built executables. Source code is proprietary.*
+*Tools are distributed as pre-built executables until their source is published, by 1 January 2027 at the latest.*
 
 ---
 
 ## 🔍 Verification & Transparency
 
-This tool is closed-source. These files let you see exactly what is inside it,
+This tool is a pre-built executable until its source is published. These files let you see exactly what is inside it,
 without the source:
 
 - [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this

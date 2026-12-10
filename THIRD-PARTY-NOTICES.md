@@ -5,7 +5,7 @@ third-party components listed below. Each component remains the property of
 its respective copyright holders and is used under its own license, whose
 full text is reproduced in this file.
 
-**Owlsec LLC's own source code is proprietary and is not covered by any of
+**Owlsec LLC's own source code is the copyright of Owlsec LLC, all rights reserved until published, and is not covered by any of
 the licenses below.** Those licenses apply only to the third-party components
 named here.
 
