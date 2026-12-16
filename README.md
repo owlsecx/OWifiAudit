@@ -31,7 +31,7 @@ OWifiAudit is a wireless-network security auditing tool that surveys nearby Wi-F
 - OUI vendor identification for discovered access points
 - Rogue/weak-network flagging for defensive review
 - Structured export of survey results for reporting
-- Offline --self-test for safe verification
+- Offline analysis of saved nmcli / iw / iwlist output (--parse)
 
 ---
 
@@ -44,10 +44,16 @@ OWifiAudit is a wireless-network security auditing tool that surveys nearby Wi-F
 
 ## 🚀 Usage
 
-
 ```bash
-./OWifiAudit
-./OWifiAudit --self-test
+./OWifiAudit --interfaces
+./OWifiAudit --scan
+./OWifiAudit --scan --iface wlan0 --spectrum channel chart too
+./OWifiAudit --current
+./OWifiAudit --profiles
+./OWifiAudit --all -o report.md
+./OWifiAudit --scan --json --fail-on high
+./OWifiAudit --parse capture.txt
+./OWifiAudit --oui 00:13:37:aa:bb:cc
 ./OWifiAudit --help
 ```
 
