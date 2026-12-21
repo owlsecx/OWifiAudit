@@ -1,0 +1,13 @@
+#!/usr/bin/env xdg-open
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OWifiAudit
+Comment=Wi-Fi environment & security auditor (read-only)
+Exec=OWifiAudit
+Icon=/usr/share/icons/Owl.png
+Terminal=true
+Categories=ONet;
+Keywords=OWifiAudit;owlsec;security;wifi;wireless;wps;wpa3;evil-twin;
+StartupNotify=true

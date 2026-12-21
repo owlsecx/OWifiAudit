@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "owifiaudit"
+version = "1.0"
+description = "Read-only Wi-Fi environment & security auditor — discovers wireless interfaces (iw / nmcli / sysfs), scans nearby networks, decodes security (WEP/WPA/WPA2/WPA3/OWE, WPS), scores posture with severity findings (open networks, weak crypto, evil-twin / lure SSIDs, channel interference), inspects the current link and saved profiles (NetworkManager / iwd / wpa_supplicant), renders a spectrum view, and exports TXT / Markdown / JSON / CSV"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0" }
+authors = [{ name = "khaled.s.haddad" }]
+keywords = ["wifi", "wireless", "wpa3", "wps", "evil-twin", "security-audit", "spectrum", "owlsec"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: System :: Networking",
+]
+
+[project.urls]
+Homepage = "https://owlsec.org"
+
+[project.scripts]
+OWifiAudit = "owifiaudit.entry_point:main"
+
+[tool.setuptools]
+packages = ["owifiaudit"]
