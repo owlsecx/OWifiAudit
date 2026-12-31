@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+from .compare import show_diff
+from .compare import read_report
+from .compare import compare_reports
+from .accepted import accepted_text
+from .accepted import apply_accepted
+from .accepted import load_accepted
 import argparse
 import json
 import sys
@@ -52,7 +58,7 @@ def _fmt_from_output(path: Optional[str]) -> Optional[str]:
     if not path:
         return None
     ext = Path(path).suffix.lower().lstrip(".")
-    return {"markdown": "md"}.get(ext, ext) if ext in ("txt", "md", "markdown", "json", "csv") else None
+    return {"markdown": "md"}.get(ext, ext) if ext in ("txt", "md", "markdown", "json", "csv", "html") else None
 
 def cli_main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
@@ -73,6 +79,10 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--json", action="store_true", help="output JSON")
     parser.add_argument("--format", choices=list(_FORMATTERS), help="report format (txt|md|json|csv)")
     parser.add_argument("-o", "--output", help="write report to file (format from extension)")
+    parser.add_argument("--accept", metavar="FILE", help="JSON list of accepted findings (see the README)")
+    parser.add_argument("--baseline", metavar="OLD.json",
+                        help="audit, then show what is new and what was resolved since a saved report")
+    parser.add_argument("--compare", nargs=2, metavar=("OLD.json", "NEW.json"), help="compare two saved reports")
     parser.add_argument("--fail-on", choices=["critical", "high", "medium", "low", "info"],
                         help="exit 2 if any finding is at least this severe")
     parser.add_argument("--timeout", type=float, help="per-command timeout in seconds")
@@ -93,6 +103,13 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
         CONFIG["use_sudo"] = True
     fmt = "json" if args.json else (args.format or _fmt_from_output(args.output) or "txt")
 
+    if args.compare:
+        try:
+            diff = compare_reports(*(read_report(p) for p in args.compare))
+        except (OSError, ValueError) as e:
+            print(f"[ERROR] {e}", file=sys.stderr)
+            return 1
+        return show_diff(diff, fmt, args.output, args.fail_on or CONFIG.get("fail_on", "none"), _emit)
     if args.oui:
         mac = normalize_mac(args.oui) or normalize_mac(args.oui + ":00:00:00")
         if not mac:
@@ -111,6 +128,13 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
         parser.print_help()
         return 0
 
+    accepted = []
+    if args.accept or CONFIG.get("accept_file"):
+        try:
+            accepted = load_accepted(args.accept or CONFIG["accept_file"])
+        except (OSError, ValueError) as e:
+            print(f"[ERROR] {e}", file=sys.stderr)
+            return 1
     inv = sc = cur = pa = None
     if args.parse:
         try:
@@ -119,6 +143,9 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
         except OSError as e:
             print(f"[ERROR] cannot read {args.parse}: {e}", file=sys.stderr); return 1
         sc = offline_scan_result(text, label=Path(args.parse).name if args.parse != "-" else "stdin")
+        if not sc["networks"]:
+            print(f"[ERROR] not graded: {args.parse} (no Wi-Fi network in it)", file=sys.stderr)
+            return 1
     else:
         inv = discover_interfaces()
         if args.iface and inv["interfaces"] and args.iface not in [i["name"] for i in inv["interfaces"]]:
@@ -131,6 +158,15 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
         if args.profiles or args.all:
             pa = audit_profiles()
     rep = build_report(scan=sc, inv=inv, current=cur, profiles=pa)
+    if accepted:
+        rep = apply_accepted(rep, accepted)
+    if args.baseline:
+        try:
+            diff = compare_reports(read_report(args.baseline), rep)
+        except (OSError, ValueError) as e:
+            print(f"[ERROR] {e}", file=sys.stderr)
+            return 1
+        return show_diff(diff, fmt, args.output, args.fail_on or CONFIG.get("fail_on", "none"), _emit)
 
     rc = 0
     if fmt != "txt" or args.output:
@@ -157,6 +193,7 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
         render_severity_summary(rep["findings"])
         print()
         render_findings(rep["findings"], show_pass=not args.quiet, verbose=not args.quiet)
+        print(accepted_text(rep), end="")
         print()
         print(color("  Read-only audit — use only on networks you own or are authorised to assess.",
                     C.DIM))

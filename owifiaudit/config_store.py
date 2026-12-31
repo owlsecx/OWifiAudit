@@ -10,6 +10,7 @@ _APP_DIR     = Path.home() / "OWifiAudit"
 _CONFIG_FILE = _APP_DIR / "config.json"
 
 _DEFAULT_CONFIG: Dict[str, Any] = {
+    "accept_file":      "",
     "timeout":         15.0,     # per external command (seconds)
     "scan_backend":    "auto",   # auto | nmcli | iw | iwlist
     "rescan":          True,     # ask nmcli to trigger a fresh scan

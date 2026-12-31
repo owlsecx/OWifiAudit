@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .interactive import module_compare
 import sys
 import time
 
@@ -19,6 +20,7 @@ _MENU_ITEMS = [
     ("8",  C.MAGENTA, "Full Audit Report",   "everything → TXT / MD / JSON / CSV"),
     ("9",  C.MAGENTA, "OUI Lookup",          "BSSID → vendor"),
     ("10", C.BLUE,    "Offline Analysis",    "parse captured nmcli / iw / iwlist output"),
+    ("C",  C.CYAN,    "Compare Reports",     "what is new, what was resolved"),
     ("S",  C.YELLOW,  "Settings",            "backend, timeout, interface, sudo ..."),
     ("A",  C.YELLOW,  "About",               "version & ethics"),
     ("X",  C.RED,     "Exit",                ""),
@@ -35,6 +37,7 @@ _DISPATCH = {
     "8":  module_full,
     "9":  module_oui,
     "10": module_offline,
+    "C":  module_compare,
     "S":  module_settings,
     "A":  module_about,
 }

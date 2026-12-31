@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from .accepted import accepted_text
+from .html_report import report_to_html
 import csv
 import io
 import json
@@ -116,7 +118,7 @@ def report_to_txt(rep: Dict[str, Any]) -> str:
             L.extend("      fix →  " + x for x in textwrap.wrap(f["fix"], 70))
     L.append("\n" + rep["ethics"])
     L.append(f"OWifiAudit by {__author__} — {__website__}")
-    return "\n".join(L) + "\n"
+    return "\n".join(L) + "\n" + accepted_text(rep)
 
 def _md_escape(s: Any) -> str:
     return str(s).replace("|", "\\|").replace("\n", " ")
@@ -185,7 +187,7 @@ def report_to_md(rep: Dict[str, Any]) -> str:
             L.append(f"**Remediation:** {_md_escape(f['fix'])}")
         L.append("")
     L += ["---", f"_{rep['ethics']}_  ", f"OWifiAudit by {__author__} — {__website__}"]
-    return "\n".join(L) + "\n"
+    return "\n".join(L) + "\n" + accepted_text(rep, "md")
 
 def report_to_json(rep: Dict[str, Any]) -> str:
     return json.dumps(rep, indent=2, default=str, ensure_ascii=False)
@@ -207,7 +209,9 @@ def report_to_csv(rep: Dict[str, Any]) -> str:
                     "" if n["wps"] is None else ("on" if n["wps"] else "off"), n["vendor"], "", ""])
     return buf.getvalue()
 
-_FORMATTERS = {"txt": report_to_txt, "md": report_to_md, "json": report_to_json, "csv": report_to_csv}
+_FORMATTERS = {"txt": report_to_txt, "md": report_to_md, "json": report_to_json, "csv": report_to_csv,
+    "html": report_to_html,
+}
 
 def format_report(rep: Dict[str, Any], fmt: str) -> str:
     return _FORMATTERS.get(fmt, report_to_txt)(rep)

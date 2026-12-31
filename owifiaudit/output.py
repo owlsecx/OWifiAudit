@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .oui import normalize_mac
 import re
 import subprocess
 import sys
@@ -89,7 +90,8 @@ def offer_export(rep: Dict[str, Any], label: str = "audit") -> None:
     print(f"  {color('[2]', C.GREEN)}  Markdown")
     print(f"  {color('[3]', C.GREEN)}  JSON")
     print(f"  {color('[4]', C.GREEN)}  CSV")
-    fmt = {"1": "txt", "2": "md", "3": "json", "4": "csv"}.get(
+    print(f"  {color('[5]', C.GREEN)}  HTML")
+    fmt = {"1": "txt", "2": "md", "3": "json", "4": "csv", "5": "html"}.get(
         input(color("  [»] Format [1]: ", C.CYAN)).strip() or "1", "txt")
     ts = datetime.now().strftime("%Y%m%d-%H%M%S")
     data = format_report(rep, fmt)
@@ -159,6 +161,7 @@ def parse_any(text: str, fmt: str = "auto") -> Tuple[str, List[Dict[str, Any]]]:
 
 def offline_scan_result(text: str, fmt: str = "auto", label: str = "offline") -> Dict[str, Any]:
     used, nets = parse_any(text, fmt)
+    nets = [n for n in nets if normalize_mac(n["bssid"])]     # a line without an address is no network
     nets.sort(key=lambda n: -(n["signal_dbm"] if n["signal_dbm"] is not None else -200))
     return {"interface": label, "backend": f"offline:{used}", "networks": nets,
             "notes": [f"parsed {len(nets)} BSSID(s) from captured {used} output"],

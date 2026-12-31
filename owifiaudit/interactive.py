@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from .compare import DIFF_FORMATS, compare_reports, read_report, render_diff
+from .accepted import accepted_text
+from .accepted import load_accepted
+from .accepted import apply_accepted
 import time
 from datetime import datetime
 from pathlib import Path
@@ -54,6 +58,16 @@ def _ask_rescan() -> Optional[Dict[str, Any]]:
         return _LAST["scan"]
     return _do_scan(True)
 
+def _without_accepted(rep: Dict[str, Any]) -> Dict[str, Any]:
+    """Leave out what the list of the settings accepts."""
+    if CONFIG.get("accept_file"):
+        try:
+            rep = apply_accepted(rep, load_accepted(CONFIG["accept_file"]))
+        except (OSError, ValueError) as e:
+            err("Accepted list not used: " + str(e))
+    return rep
+
+
 def module_interfaces() -> None:
     print_header("Wireless Interface Discovery")
     inv = _inventory(refresh=True)
@@ -62,8 +76,9 @@ def module_interfaces() -> None:
     if ff:
         section("Notes")
         render_findings(ff)
-    rep = build_report(inv=inv)
+    rep = _without_accepted(build_report(inv=inv))
     _LAST["report"] = rep
+    print(accepted_text(rep), end="")
     offer_export(rep, "interfaces")
 
 def module_scan() -> None:
@@ -78,8 +93,9 @@ def module_scan() -> None:
         for n in sc["networks"]:
             if q and (q.lower() == n["ssid"].lower() or normalize_mac(q) == n["bssid"]):
                 _network_detail(n)
-    rep = build_report(scan=sc, inv=_LAST["inv"])
+    rep = _without_accepted(build_report(scan=sc, inv=_LAST["inv"]))
     _LAST["report"] = rep
+    print(accepted_text(rep), end="")
     offer_export(rep, "scan")
 
 def _network_detail(n: Dict[str, Any]) -> None:
@@ -102,12 +118,13 @@ def module_assess() -> None:
     sc = _ask_rescan()
     if sc is None:
         return
-    rep = build_report(scan=sc, inv=_LAST["inv"])
+    rep = _without_accepted(build_report(scan=sc, inv=_LAST["inv"]))
     _LAST["report"] = rep
     section("Summary")
     render_severity_summary(rep["findings"])
     print()
     render_findings(rep["findings"], show_pass=False)
+    print(accepted_text(rep), end="")
     offer_export(rep, "assessment")
 
 def module_rogue() -> None:
@@ -163,8 +180,9 @@ def module_current() -> None:
     if ff:
         section("Findings")
         render_findings(ff)
-    rep = build_report(inv=inv, current=cur)
+    rep = _without_accepted(build_report(inv=inv, current=cur))
     _LAST["report"] = rep
+    print(accepted_text(rep), end="")
     offer_export(rep, "current")
 
 def module_profiles() -> None:
@@ -174,8 +192,9 @@ def module_profiles() -> None:
     render_profiles(pa)
     section("Findings")
     render_findings(pa["findings"])
-    rep = build_report(profiles=pa)
+    rep = _without_accepted(build_report(profiles=pa))
     _LAST["report"] = rep
+    print(accepted_text(rep), end="")
     offer_export(rep, "profiles")
 
 def run_full_audit(iface: Optional[str] = None, do_scan: bool = True,
@@ -213,6 +232,7 @@ def module_full() -> None:
     render_severity_summary(rep["findings"])
     print()
     render_findings(rep["findings"], show_pass=False)
+    print(accepted_text(rep), end="")
     offer_export(rep, "full")
 
 def module_oui() -> None:
@@ -258,14 +278,32 @@ def module_offline() -> None:
     if not sc["networks"]:
         return
     render_networks(sc["networks"])
-    rep = build_report(scan=sc)
+    rep = _without_accepted(build_report(scan=sc))
     section("Findings")
     render_severity_summary(rep["findings"])
     print()
     render_findings(rep["findings"], show_pass=False)
     render_spectrum(sc["networks"])
     _LAST["report"] = rep
+    print(accepted_text(rep), end="")
     offer_export(rep, "offline")
+
+def module_compare() -> None:
+    print_header("Compare two reports")
+    info("Two JSON reports of OWifiAudit; a line that only moved is no difference.")
+    old = ask("Older report")
+    new = ask("Newer report") if old else ""
+    if not new:
+        err("No path entered.")
+        return
+    try:
+        diff = compare_reports(read_report(old), read_report(new))
+    except (OSError, ValueError) as e:
+        err(str(e))
+        return
+    render_diff(diff)
+    offer_save(DIFF_FORMATS["html"](diff), "owifiaudit-comparison.html")
+
 
 def module_settings() -> None:
     while True:
